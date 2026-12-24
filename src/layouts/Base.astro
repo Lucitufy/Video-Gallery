@@ -1,0 +1,72 @@
+---
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import { categories } from "../data/projects";
+import { site } from "../data/site";
+const { title } = Astro.props;
+const nav = Object.entries(categories);
+---
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{title}</title></head>
+<body>
+<header class="wrap bar"><a href="/">BGSARYN</a>
+  <nav class="wide">{nav.map(([s, c]) => <a href={`/${s}`}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}</nav>
+  <details class="narrow"><summary>Menu</summary><nav>{nav.map(([s, c]) => <a href={`/${s}`}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}</nav></details>
+</header>
+<main class="wrap"><slot /></main>
+<footer class="wrap"><a href="/">BGSARYN</a>{nav.map(([s, c]) => <a href={`/${s}`}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}<span>© {new Date().getFullYear()}</span></footer>
+<dialog id="player" aria-label="Video player"><form method="dialog"><button>Close</button></form><div></div></dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#player")!;
+  const box = dialog.querySelector("div")!;
+  const embed = (url: string) => {
+    const yt = url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);
+    if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1`;
+    const vm = url.match(/vimeo\.com\/(\d+)(?:\/(\w+))?/);
+    return vm ? `https://player.vimeo.com/video/${vm[1]}?autoplay=1${vm[2] ? "&h=" + vm[2] : ""}` : null;
+  };
+  document.addEventListener("click", (e) => {
+    const el = (e.target as Element).closest<HTMLElement>("[data-video]");
+    if (!el) return;
+    const url = el.dataset.video!, src = embed(url);
+    if (!src) return;
+    e.preventDefault();
+    const frame = Object.assign(document.createElement("iframe"), { src, title: el.dataset.title!, allow: "autoplay; fullscreen", allowFullscreen: true });
+    frame.style.aspectRatio = el.dataset.ratio!;
+    const link = Object.assign(document.createElement("a"), { href: url, textContent: "Video not loading? Open it on the host site" });
+    if (el.dataset.inline !== undefined) el.replaceWith(frame, link);
+    else { box.replaceChildren(frame, link); dialog.showModal(); }
+  });
+  dialog.addEventListener("close", () => box.replaceChildren());
+</script>
+</body></html>
+<style is:global>
+:root{--bg:#0E0E0D;--surface:#161614;--hover:#1E1D1A;--rule:#2F2E29;--text:#F0EDE6;--sec:#ABA69C;--muted:#8F8A80;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 1rem/1.55 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.wrap{max-width:1440px;margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:60px;border-bottom:1px solid var(--rule)}
+.wide{display:flex;gap:24px}.narrow{display:none}.narrow nav{display:grid;gap:16px;padding:16px 0}
+h1{font-size:clamp(2rem,4.5vw,3.5rem);font-weight:500;line-height:1.06;letter-spacing:-.025em;margin:48px 0 16px}
+h2{font-size:clamp(1.25rem,2vw,1.75rem);font-weight:500;line-height:1.2;margin:72px 0 24px}
+h3{font-size:1.0625rem;font-weight:500;line-height:1.3;margin-top:16px}
+p,li{color:var(--sec);max-width:62ch}
+.meta{color:var(--muted);font-size:.8125rem}
+.row{display:grid;grid-template-columns:3rem 1fr auto;gap:16px;padding:24px 0;border-top:1px solid var(--rule);text-decoration:none}
+.row:hover{background:var(--hover)}
+.grid{display:grid;gap:48px 32px;margin-top:32px;align-items:start}
+.thumb{display:block;width:100%;height:auto;object-fit:cover;background:var(--surface)}
+.thumb:hover{filter:brightness(1.06)}
+.empty{border:1px solid var(--rule);padding:24px;margin-top:32px}
+footer{display:flex;flex-wrap:wrap;gap:16px;margin-top:96px;padding-block:32px;border-top:1px solid var(--rule)}
+button{font:inherit;background:none;color:var(--text);border:1px solid var(--rule);padding:8px 16px;cursor:pointer}
+.facade{display:block;width:100%;padding:0}
+iframe{display:block;width:100%;border:0;max-height:75vh}
+dialog{width:min(960px,94vw);background:var(--surface);color:var(--text);border:1px solid var(--rule);padding:16px;margin:auto}
+dialog form{margin-bottom:8px;text-align:right}
+@media(min-width:768px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.grid.tall{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:767px){.wide{display:none}.narrow{display:block}.bar{flex-wrap:wrap}.narrow[open]{width:100%}}
+@media(prefers-reduced-motion:no-preference){.thumb{transition:filter .18s ease-out}}
+</style>

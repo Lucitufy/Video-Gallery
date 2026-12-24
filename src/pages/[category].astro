@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import Grid from "../components/Grid.astro";
+import { categories, genreCounts, inCategory, type ProjectType } from "../data/projects";
+export const getStaticPaths = async () => {
+  const { categories } = await import("../data/projects");
+  return Object.keys(categories).map((category) => ({ params: { category } }));
+};
+const slug = Astro.params.category as ProjectType;
+const c = categories[slug];
+const list = inCategory(slug);
+---
+<Base title={`${c.name} — BGSARYN`}>
+  <p class="meta" style="margin-top:24px"><a href="/">Gallery</a> / {c.name}</p>
+  <h1>{c.name}</h1>
+  <p class="meta">{list.length} {list.length === 1 ? "project" : "projects"}</p>
+  <p>{c.intro}</p>
+  {list.length > 0 ? <>
+    <p class="meta" style="margin-top:24px">{genreCounts(list).map(([g, n]) => `${g} ${n}`).join(" · ")}</p>
+    <Grid list={list} />
+  </> : <div class="empty"><p>No entries have been published in this category yet. <a href="/">Back to the gallery</a></p></div>}
+</Base>

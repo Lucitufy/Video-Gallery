@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import Grid from "../components/Grid.astro";
+import { categories, inCategory, projects, type ProjectType } from "../data/projects";
+import { site } from "../data/site";
+const selected = projects.filter((p) => p.featured).slice(0, 4);
+---
+<Base title="BGSARYN Videography Gallery">
+  <h1>Video work by Bagas</h1>
+  <p>An archive of editing, filmmaking and visual work, sorted by project type.</p>
+  <h2>Categories</h2>
+  {Object.entries(categories).map(([slug, c], i) => {
+    const n = inCategory(slug as ProjectType).length;
+    return <a class="row" href={`/${slug}`}><span class="meta">0{i + 1}</span><span>{c.name}<br /><span class="meta">{c.scope}</span></span><span class="meta">{n} {n === 1 ? "project" : "projects"}</span></a>;
+  })}
+  {selected.length >= 2 && <><h2>Selected works</h2><Grid list={selected} /></>}
+  <h2>About</h2>
+  <p>Bagas works across editing, filmmaking and visual work.{site.mainUrl && <> <a href={site.mainUrl}>Read the full bio</a></>}</p>
+  {(site.email || site.links.length > 0) && <><h2>Contact</h2>{site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}{site.links.map((l) => <p><a href={l.url}>{l.label}</a></p>)}</>}
+</Base>
