@@ -1,4 +1,5 @@
 ---
+import { url } from "../../data/url";
 import Base from "../../layouts/Base.astro";
 import { categories, hasDetail, inCategory, projects } from "../../data/projects";
 export const getStaticPaths = async () => {
@@ -14,18 +15,18 @@ const facts = [["Role", p.role], ["Responsibilities", p.responsibilities?.join("
 const ratio = p.aspectRatio.replace(":", "/");
 ---
 <Base title={`${p.title} — BGSARYN`}>
-  <p style="margin-top:24px"><a href={`/${p.projectType}`}>Back to {cat.name}</a></p>
+  <p style="margin-top:24px"><a href={url(`/${p.projectType}`)}>Back to {cat.name}</a></p>
   <h1>{p.title}</h1>
   <p class="meta">{[cat.name, p.year, p.duration, p.genres.join(", ")].filter(Boolean).join(" · ")}</p>
   <div style={`max-width:min(100%, calc(75vh * ${ratio}));margin-block:32px`}>
     <button class="facade" data-inline data-video={p.videoUrl} data-title={p.title} data-ratio={ratio} aria-label={`Play ${p.title}`}>
-      <img class="thumb" src={p.thumbnail} alt={p.thumbnailAlt} style={`aspect-ratio:${ratio}`} fetchpriority="high" /><span>Play</span>
+      <img class="thumb" src={url(p.thumbnail)} alt={p.thumbnailAlt} style={`aspect-ratio:${ratio}`} fetchpriority="high" /><span>Play</span>
     </button>
     <a href={p.videoUrl}>Open on the host site</a>
   </div>
   <p>{p.description}</p>
   <dl style="margin-top:32px">{facts.map(([k, v]) => <><dt class="meta">{k}</dt><dd style="margin-bottom:16px">{v}</dd></>)}</dl>
   {p.approach && <><h2>Approach</h2><p>{p.approach}</p></>}
-  {p.btsMedia?.length > 0 && <><h2>Behind the scenes</h2>{p.btsMedia.map((b) => <figure><img class="thumb" src={b.src} alt={b.alt} loading="lazy" /><figcaption class="meta">{b.caption}</figcaption></figure>)}</>}
-  <p style="display:flex;justify-content:space-between;margin-top:48px">{prev ? <a href={`/work/${prev.slug}`}>Previous: {prev.title}</a> : <span />}{next && <a href={`/work/${next.slug}`}>Next: {next.title}</a>}</p>
+  {p.btsMedia?.length > 0 && <><h2>Behind the scenes</h2>{p.btsMedia.map((b) => <figure><img class="thumb" src={url(b.src)} alt={b.alt} loading="lazy" /><figcaption class="meta">{b.caption}</figcaption></figure>)}</>}
+  <p style="display:flex;justify-content:space-between;margin-top:48px">{prev ? <a href={url(`/work/${prev.slug}`)}>Previous: {prev.title}</a> : <span />}{next && <a href={url(`/work/${next.slug}`)}>Next: {next.title}</a>}</p>
 </Base>

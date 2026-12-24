@@ -1,4 +1,5 @@
 ---
+import { url } from "../data/url";
 import { hasDetail, type ProjectRecord } from "../data/projects";
 const { list } = Astro.props as { list: ProjectRecord[] };
 const groups = [list.filter((p) => p.aspectRatio === "9:16"), list.filter((p) => p.aspectRatio !== "9:16")];
@@ -6,11 +7,11 @@ const groups = [list.filter((p) => p.aspectRatio === "9:16"), list.filter((p) =>
 {groups.map((group, i) => group.length > 0 && (
   <div class:list={["grid", { tall: i === 0 }]}>
     {group.map((p) => {
-      const href = hasDetail(p) ? `/work/${p.slug}` : p.videoUrl || undefined;
+      const href = hasDetail(p) ? url(`/work/${p.slug}`) : p.videoUrl || undefined;
       const play = hasDetail(p) ? {} : { "data-video": p.videoUrl, "data-title": p.title, "data-ratio": p.aspectRatio.replace(":", "/") };
       const [w, h] = p.aspectRatio.split(":").map(Number);
       return (<article>
-        <a href={href} {...play} tabindex="-1" aria-hidden="true"><img class="thumb" src={p.thumbnail} alt={p.thumbnailAlt} width={Math.round(w * 400)} height={Math.round(h * 400)} style={`aspect-ratio:${w}/${h}`} loading="lazy" /></a>
+        <a href={href} {...play} tabindex="-1" aria-hidden="true"><img class="thumb" src={url(p.thumbnail)} alt={p.thumbnailAlt} width={Math.round(w * 400)} height={Math.round(h * 400)} style={`aspect-ratio:${w}/${h}`} loading="lazy" /></a>
         <h3><a href={href} {...play}>{p.title}</a></h3>
         <p class="meta">{[p.year, p.duration, p.role].filter(Boolean).join(" · ")}</p>
         <p class="meta">{p.genres.join(" · ")}</p>

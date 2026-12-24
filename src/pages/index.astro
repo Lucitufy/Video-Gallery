@@ -1,4 +1,5 @@
 ---
+import { url } from "../data/url";
 import Base from "../layouts/Base.astro";
 import Grid from "../components/Grid.astro";
 import { categories, inCategory, projects, type ProjectType } from "../data/projects";
@@ -11,7 +12,7 @@ const selected = projects.filter((p) => p.featured).slice(0, 4);
   <h2>Categories</h2>
   {Object.entries(categories).map(([slug, c], i) => {
     const n = inCategory(slug as ProjectType).length;
-    return <a class="row" href={`/${slug}`}><span class="meta">0{i + 1}</span><span>{c.name}<br /><span class="meta">{c.scope}</span></span><span class="meta">{n} {n === 1 ? "project" : "projects"}</span></a>;
+    return <a class="row" href={url(`/${slug}`)}><span class="meta">0{i + 1}</span><span>{c.name}<br /><span class="meta">{c.scope}</span></span><span class="meta">{n} {n === 1 ? "project" : "projects"}</span></a>;
   })}
   {selected.length >= 2 && <><h2>Selected works</h2><Grid list={selected} /></>}
   <h2>About</h2>

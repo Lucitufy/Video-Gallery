@@ -1,4 +1,5 @@
 ---
+import { url } from "../data/url";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import { categories } from "../data/projects";
@@ -8,12 +9,12 @@ const nav = Object.entries(categories);
 ---
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{title}</title></head>
 <body>
-<header class="wrap bar"><a href="/">BGSARYN</a>
-  <nav class="wide">{nav.map(([s, c]) => <a href={`/${s}`}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}</nav>
-  <details class="narrow"><summary>Menu</summary><nav>{nav.map(([s, c]) => <a href={`/${s}`}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}</nav></details>
+<header class="wrap bar"><a href={url("/")}>BGSARYN</a>
+  <nav class="wide">{nav.map(([s, c]) => <a href={url(`/${s}`)}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}</nav>
+  <details class="narrow"><summary>Menu</summary><nav>{nav.map(([s, c]) => <a href={url(`/${s}`)}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}</nav></details>
 </header>
 <main class="wrap"><slot /></main>
-<footer class="wrap"><a href="/">BGSARYN</a>{nav.map(([s, c]) => <a href={`/${s}`}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}<span>© {new Date().getFullYear()}</span></footer>
+<footer class="wrap"><a href={url("/")}>BGSARYN</a>{nav.map(([s, c]) => <a href={url(`/${s}`)}>{c.name}</a>)}{site.mainUrl && <a href={site.mainUrl}>Main site</a>}<span>© {new Date().getFullYear()}</span></footer>
 <dialog id="player" aria-label="Video player"><form method="dialog"><button>Close</button></form><div></div></dialog>
 <script>
   const dialog = document.querySelector<HTMLDialogElement>("#player")!;
